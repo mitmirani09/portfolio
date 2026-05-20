@@ -1,7 +1,10 @@
 'use client';
 
 import { useGLTF, Html, Float } from '@react-three/drei';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useScrollContext } from '@/hooks/useScrollContext';
+import { Mesh } from 'three';
 
 // 1. The Terminal UI (Standard HTML/CSS)
 const TerminalScreen = () => {
@@ -42,29 +45,50 @@ const TerminalScreen = () => {
     );
 };
 
-// 2. The 3D Laptop Wrapper
-export default function TerminalLaptop() {
+// 2. The 3D Laptop Wrapper with Scroll Responsiveness
+function TerminalLaptopContent() {
     // Make sure 'laptop.glb' is in your public folder!
     const { scene } = useGLTF('/laptop.glb');
+    const groupRef = useRef<Mesh>(null);
+    const { scrollY, scrollVelocity } = useScrollContext();
+    const rotationRef = useRef(0);
+
+    useFrame(() => {
+        if (groupRef.current) {
+            // Add subtle scroll-based rotation
+            rotationRef.current += scrollVelocity * 0.0001;
+            groupRef.current.rotation.y += (rotationRef.current - groupRef.current.rotation.y) * 0.1;
+            
+            // Add floating motion from scroll
+            const scrollInfluence = scrollVelocity * 0.02;
+            groupRef.current.position.y = -1 + Math.sin(Date.now() * 0.001) * 0.3 + scrollInfluence;
+        }
+    });
 
     return (
-        <Float rotationIntensity={0.4} floatIntensity={1.5} speed={2}>
-            <primitive object={scene} position={[0, -1, 0]} scale={1.2} />
+        <group ref={groupRef as any}>
+            <Float rotationIntensity={0.4} floatIntensity={1.5} speed={2}>
+                <primitive object={scene} position={[0, 0, 0]} scale={1.2} />
 
-            {/* CRITICAL: You will need to tweak the position and rotation below
-              to make the terminal sit perfectly flush against the screen of 
-              whatever specific laptop model you downloaded.
-            */}
-            <Html
-                transform
-                occlude
-                position={[0, 1.45, -1.2]} // [Left/Right, Up/Down, Forward/Backward]
-                rotation={[-0.25, 0, 0]}   // Tilt it to match the screen angle
-                className="w-[900px] h-[550px]" // Dimensions of the HTML div
-                distanceFactor={1.2} // Scales the HTML down to fit the 3D space
-            >
-                <TerminalScreen />
-            </Html>
-        </Float>
+                {/* CRITICAL: You will need to tweak the position and rotation below
+                  to make the terminal sit perfectly flush against the screen of 
+                  whatever specific laptop model you downloaded.
+                */}
+                <Html
+                    transform
+                    occlude
+                    position={[0, 1.45, -1.2]}
+                    rotation={[-0.25, 0, 0]}
+                    className="w-[900px] h-[550px]"
+                    distanceFactor={1.2}
+                >
+                    <TerminalScreen />
+                </Html>
+            </Float>
+        </group>
     );
+}
+
+export default function TerminalLaptop() {
+    return <TerminalLaptopContent />;
 }

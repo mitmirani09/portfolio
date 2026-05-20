@@ -1,7 +1,8 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { ExternalLink } from 'lucide-react';
+import { motion, useMotionValue, useTransform } from 'framer-motion';
+import { ExternalLink, MousePointerIcon } from 'lucide-react';
+import { useRef } from 'react';
 
 type Project = {
     id: number;
@@ -52,22 +53,58 @@ interface ProjectCardProps {
 }
 
 function ProjectCard({ project }: ProjectCardProps) {
+    const cardRef = useRef<HTMLDivElement>(null);
+    const x = useMotionValue(0);
+    const y = useMotionValue(0);
+
+    const rotateX = useTransform(y, [-100, 100], [10, -10]);
+    const rotateY = useTransform(x, [-100, 100], [-10, 10]);
+
+    const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (!cardRef.current) return;
+
+        const rect = cardRef.current.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        x.set(e.clientX - centerX);
+        y.set(e.clientY - centerY);
+    };
+
+    const handleMouseLeave = () => {
+        x.set(0);
+        y.set(0);
+    };
+
     return (
         <motion.div
-            whileHover={{ scale: 1.02 }}
-            className="group relative flex flex-col h-full w-full overflow-hidden rounded-2xl border border-slate-700/50 bg-slate-900/50 backdrop-blur-sm"
+            ref={cardRef}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            whileHover={{ scale: 1.05 }}
+            style={{
+                rotateX,
+                rotateY,
+                perspective: 1200,
+            }}
+            className="group relative flex flex-col h-full w-full overflow-hidden rounded-2xl border border-slate-700/50 bg-slate-900/50 backdrop-blur-sm transition-all duration-300"
         >
             {/* Neon glow on hover */}
             <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-r from-blue-600/10 to-purple-600/10 pointer-events-none z-0"></div>
 
-            {/* 1. Image Section */}
-            <div className="relative w-full h-48 md:h-64 shrink-0 overflow-hidden border-b border-slate-700/50 z-10 bg-slate-800/50">
+            {/* 1. Image Section with Parallax */}
+            <motion.div 
+                className="relative w-full h-48 md:h-64 shrink-0 overflow-hidden border-b border-slate-700/50 z-10 bg-slate-800/50"
+                style={{ y: useTransform(x, [-100, 100], [5, -5]) }}
+            >
                 <img
                     src={project.image}
                     alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-            </div>
+                {/* Gradient overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            </motion.div>
 
             {/* 2 & 3. Content Section */}
             <div className="relative flex flex-col flex-1 p-6 z-10">

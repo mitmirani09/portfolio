@@ -1,8 +1,11 @@
 'use client';
 
 import { motion, useMotionTemplate, useMotionValue } from 'framer-motion';
-import { MouseEvent } from 'react';
+import { MouseEvent, Suspense, useRef } from 'react';
 import { Blocks, Braces, Code2, Database, Palette, Sparkles, Leaf, Cloud } from 'lucide-react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { useScrollContext } from '@/hooks/useScrollContext';
+import { Mesh } from 'three';
 
 // Refined, highly technical descriptions and sleek icons
 const techs = [
@@ -56,11 +59,40 @@ const techs = [
     },
 ];
 
+// 3D Rotating Cube Component
+const TechCube = ({ color, index }: { color: string; index: number }) => {
+    const meshRef = useRef<Mesh>(null);
+    const { scrollVelocity } = useScrollContext();
+
+    useFrame(() => {
+        if (meshRef.current) {
+            meshRef.current.rotation.x += 0.01;
+            meshRef.current.rotation.y += 0.015 + scrollVelocity * 0.0001;
+            meshRef.current.rotation.z += 0.005;
+        }
+    });
+
+    const hexColor = color.match(/rgba\(([0-9, .]+)\)/)?.[1];
+    const [r, g, b] = hexColor?.split(',').map(Number) || [255, 255, 255];
+
+    return (
+        <mesh ref={meshRef} position={[0, 0, 0]}>
+            <boxGeometry args={[0.8, 0.8, 0.8]} />
+            <meshPhongMaterial
+                color={`rgb(${r}, ${g}, ${b})`}
+                emissive={`rgb(${Math.round(r * 0.5)}, ${Math.round(g * 0.5)}, ${Math.round(b * 0.5)})`}
+                shininess={100}
+            />
+        </mesh>
+    );
+};
+
 interface TechCardProps {
     tech: typeof techs[0];
+    index: number;
 }
 
-function TechCard({ tech }: TechCardProps) {
+function TechCard({ tech, index }: TechCardProps) {
     const mouseX = useMotionValue(0);
     const mouseY = useMotionValue(0);
 
@@ -78,6 +110,16 @@ function TechCard({ tech }: TechCardProps) {
             className="group relative flex h-full w-full flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-950 px-8 py-10 shadow-2xl transition-all hover:border-slate-700"
             onMouseMove={handleMouseMove}
         >
+            {/* 3D Cube background */}
+            <div className="absolute -top-4 -right-4 w-32 h-32 pointer-events-none opacity-20 group-hover:opacity-40 transition-opacity duration-300">
+                <Suspense fallback={null}>
+                    <Canvas style={{ height: '100%', width: '100%' }}>
+                        <ambientLight intensity={0.5} />
+                        <pointLight position={[5, 5, 5]} intensity={0.5} />
+                        <TechCube color={tech.color} index={index} />
+                    </Canvas>
+                </Suspense>
+            </div>
             {/* The Mouse-Tracking Spotlight */}
             <motion.div
                 className="pointer-events-none absolute -inset-px rounded-xl opacity-0 transition duration-300 group-hover:opacity-100"
@@ -171,9 +213,9 @@ export function TechStack() {
                     whileInView="visible"
                     viewport={{ once: true, margin: "-50px" }}
                 >
-                    {techs.map((tech) => (
+                    {techs.map((tech, index) => (
                         <motion.div key={tech.name} variants={itemVariants}>
-                            <TechCard tech={tech} />
+                            <TechCard tech={tech} index={index} />
                         </motion.div>
                     ))}
                 </motion.div>

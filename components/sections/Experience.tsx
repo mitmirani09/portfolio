@@ -1,6 +1,11 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { Suspense } from 'react';
+import { useScrollContext } from '@/hooks/useScrollContext';
+import { Mesh } from 'three';
 
 
 const experiences = [
@@ -25,6 +30,33 @@ const experiences = [
   },
 ];
 
+// 3D Timeline Node Component
+const TimelineNode = ({ isCurrent, index }: { isCurrent: boolean; index: number }) => {
+  const meshRef = useRef<Mesh>(null);
+  const { scrollVelocity } = useScrollContext();
+
+  useFrame(() => {
+    if (meshRef.current) {
+      meshRef.current.rotation.z += scrollVelocity * 0.0001 + 0.002;
+      if (isCurrent) {
+        meshRef.current.scale.x = 1.2 + Math.sin(Date.now() * 0.003) * 0.2;
+        meshRef.current.scale.y = 1.2 + Math.sin(Date.now() * 0.003) * 0.2;
+        meshRef.current.position.z = Math.sin(Date.now() * 0.002) * 0.3;
+      }
+    }
+  });
+
+  return (
+    <mesh ref={meshRef} scale={isCurrent ? 1.2 : 1}>
+      <boxGeometry args={[0.6, 0.6, 0.6]} />
+      <meshStandardMaterial
+        color={isCurrent ? '#60a5fa' : '#64748b'}
+        emissive={isCurrent ? '#0284c7' : '#334155'}
+        wireframe={isCurrent}
+      />
+    </mesh>
+  );
+};
 
 export function Experience() {
   const containerVariants = {
@@ -96,14 +128,23 @@ export function Experience() {
                     {/* Spacer for opposite side (Desktop only) */}
                     <div className="hidden md:block w-5/12"></div>
                     
-                    {/* The Dot */}
+                    {/* The Dot with 3D Enhancement */}
                     <div className="absolute left-0 md:left-1/2 transform md:-translate-x-1/2 flex items-center justify-center w-8 h-8">
                       {exp.isCurrent ? (
-                        <motion.div 
-                          className="w-4 h-4 rounded-full bg-blue-400 shadow-[0_0_20px_4px_rgba(96,165,250,0.6)] z-10"
-                          animate={{ scale: [1, 1.2, 1], opacity: [0.8, 1, 0.8] }}
-                          transition={{ repeat: Infinity, duration: 2 }}
-                        />
+                        <div className="relative w-4 h-4">
+                          <Suspense fallback={null}>
+                            <Canvas style={{ height: '100%', width: '100%' }}>
+                              <ambientLight intensity={0.6} />
+                              <pointLight position={[5, 5, 5]} intensity={0.5} />
+                              <TimelineNode isCurrent={true} index={idx} />
+                            </Canvas>
+                          </Suspense>
+                          <motion.div 
+                            className="absolute inset-0 rounded-full bg-blue-400 shadow-[0_0_20px_4px_rgba(96,165,250,0.6)]"
+                            animate={{ scale: [1, 1.3, 1], opacity: [0.5, 0.8, 0.5] }}
+                            transition={{ repeat: Infinity, duration: 2 }}
+                          />
+                        </div>
                       ) : (
                         <div className="w-3 h-3 rounded-full bg-slate-600 z-10"></div>
                       )}

@@ -1,11 +1,11 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useTransform } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Mail, ArrowRight, MapPin, Clock } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 
 export function Contact() {
     const [formData, setFormData] = useState({ name: '', email: '', message: '' });
@@ -13,6 +13,27 @@ export function Contact() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
     const MAX_CHARS = 2500;
+    
+    // 3D perspective effect for contact cards
+    const cardRef = useRef<HTMLDivElement>(null);
+    const x = useMotionValue(0);
+    const y = useMotionValue(0);
+    const rotateX = useTransform(y, [-100, 100], [10, -10]);
+    const rotateY = useTransform(x, [-100, 100], [-10, 10]);
+
+    const handleCardMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (!cardRef.current) return;
+        const rect = cardRef.current.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        x.set(e.clientX - centerX);
+        y.set(e.clientY - centerY);
+    };
+
+    const handleCardMouseLeave = () => {
+        x.set(0);
+        y.set(0);
+    };
 
     const containerVariants = {
         hidden: { opacity: 0 },
@@ -213,9 +234,17 @@ export function Contact() {
                         </form>
                     </motion.div>
 
-                    {/* Contact Info & Social Links */}
+                    {/* Contact Info & Social Links - With 3D Effect */}
                     <motion.div
-                        className="flex flex-col justify-between"
+                        ref={cardRef}
+                        onMouseMove={handleCardMouseMove}
+                        onMouseLeave={handleCardMouseLeave}
+                        style={{
+                            rotateX,
+                            rotateY,
+                            perspective: 1200,
+                        }}
+                        className="flex flex-col justify-between rounded-2xl p-8 bg-gradient-to-br from-slate-900/50 to-slate-950/50 border border-slate-700/30 backdrop-blur-sm transition-all duration-300"
                         variants={containerVariants}
                         initial="hidden"
                         whileInView="visible"

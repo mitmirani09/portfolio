@@ -1,9 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Settings, Sliders, Sparkles, Terminal } from 'lucide-react';
+import { Canvas } from '@react-three/fiber';
+import dynamic from 'next/dynamic';
+import { useScrollContext } from '@/hooks/useScrollContext';
+
+const ScrollResponsiveGeometry = dynamic(
+  () => import('@/components/3d/ScrollResponsiveGeometry').then((mod) => ({ default: mod.ScrollResponsiveGeometry })),
+  { ssr: false }
+);
 
 type Theme = 'default' | 'cyberpunk' | 'minimal';
 
@@ -12,6 +20,7 @@ export function Hero() {
     const [theme, setTheme] = useState<Theme>('default');
     const [radius, setRadius] = useState(8); // Controls border-radius
     const [glowEnabled, setGlowEnabled] = useState(true);
+    const { scrollY, scrollVelocity } = useScrollContext();
 
     // Dynamic Theme Dictionaries
     const themes = {
@@ -59,6 +68,35 @@ export function Hero() {
 
     return (
         <section className="relative min-h-screen w-full overflow-hidden flex flex-col justify-center transition-colors duration-500">
+            {/* 3D Background Elements */}
+            <div className="absolute inset-0 z-0 pointer-events-none opacity-40">
+                <Suspense fallback={null}>
+                    <Canvas style={{ height: '100%', width: '100%' }}>
+                        <ambientLight intensity={0.3} />
+                        <pointLight position={[10, 10, 10]} intensity={0.5} />
+                        {/* Floating 3D Shapes */}
+                        <group position={[-4, 2, -5]}>
+                          <mesh>
+                            <boxGeometry args={[1.5, 1.5, 1.5]} />
+                            <meshStandardMaterial color="#60a5fa" emissive="#0284c7" wireframe />
+                          </mesh>
+                        </group>
+                        <group position={[4, -2, -4]}>
+                          <mesh rotation={[0.5, 0.5, 0]}>
+                            <sphereGeometry args={[1.2, 32, 32]} />
+                            <meshStandardMaterial color="#a78bfa" emissive="#6d28d9" wireframe />
+                          </mesh>
+                        </group>
+                        <group position={[0, -3, -3]}>
+                          <mesh rotation={[0, 0.3, 0]}>
+                            <torusGeometry args={[1.5, 0.4, 16, 100]} />
+                            <meshStandardMaterial color="#f472b6" emissive="#be185d" wireframe />
+                          </mesh>
+                        </group>
+                      </Canvas>
+                </Suspense>
+            </div>
+
             {/* Dynamic Background Glow */}
             {glowEnabled && (
                 <div className="absolute inset-0 z-0 pointer-events-none transition-opacity duration-500 overflow-hidden">
