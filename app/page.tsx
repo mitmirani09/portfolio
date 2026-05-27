@@ -12,12 +12,12 @@ export default function Home() {
     <>
       <Navbar />
       <main className="min-h-screen bg-slate-950">
-        <div id="hero" className="flex flex-col justify-center min-h-screen"><Hero /></div>
-        <div id="stack"><TechStack /></div>
-        <div id="projects"><Projects /></div>
-        <div id="experience"><Experience /></div>
-        <div id="services"><Services /></div>
-        <div id="contact"><Contact /></div>
+        <div id="hero" className="flex flex-col justify-center min-h-screen pt-16"><Hero /></div>
+        <div id="stack" className="py-8 md:py-12"><TechStack /></div>
+        <div id="projects" className="py-8 md:py-12"><Projects /></div>
+        <div id="experience" className="py-8 md:py-12"><Experience /></div>
+        <div id="services" className="py-8 md:py-12"><Services /></div>
+        <div id="contact" className="py-8 md:py-12 pb-24"><Contact /></div>
       </main>
       <Footer />
     </>

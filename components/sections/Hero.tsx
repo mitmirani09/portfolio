@@ -77,7 +77,7 @@ export function Hero() {
                 </div>
             )}
 
-            <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 py-4 md:py-0 md:px-6 lg:px-8 relative z-10">
                 <motion.div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center" variants={containerVariants} initial="hidden" animate="visible">
 
                     {/* LEFT COLUMN: The Target (Reacts to state) */}
