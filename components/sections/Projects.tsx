@@ -20,7 +20,7 @@ const projects: Project[] = [
         id: 1,
         title: 'NexusWizard',
         description: 'Scalable SaaS healthcare platform featuring a secure Role-Based Access Control (RBAC) system, automated appointment scheduling via React Big Calendar, and dynamic clinical intake forms.',
-        technologies: ['Next.js 14', 'Supabase', 'Zustand', 'TypeScript'],
+        technologies: ['Next.js', 'Node.js', 'Tailwind CSS', 'PostgreSQL', 'Supabase', 'Zustand', 'TypeScript'],
         image: '/nexus.jpg',
         span: 'md:col-span-1 md:row-span-1',
         liveUrl: 'https://app.nexuswizard.com/',
@@ -29,21 +29,30 @@ const projects: Project[] = [
         id: 2,
         title: 'NetlabPortal',
         description: 'Internal operational portal that digitized OPF/CIF workflows. Integrated automated PDF generation logic to eliminate manual formatting, achieving 100% error-free data validation.',
-        technologies: ['React', 'Node.js', 'Workflow Automation'],
+        technologies: ['React', 'Node.js', 'Workflow Automation', 'TypeScript', 'Tailwind CSS', 'PostgreSQL'],
         image: '/portal.jpg',
         span: 'md:col-span-1 md:row-span-1',
         liveUrl: 'https://netlab-portal.netlify.app/',
     },
     {
         id: 3,
-        title: 'SyncBoard',
-        description: 'A real-time collaborative whiteboard environment supporting concurrent users. Architected with bi-directional WebSocket communication for zero-latency drawing synchronization and a custom multi-layer rendering engine.',
-        technologies: ['Next.js', 'Socket.io', 'Konva.js', 'MongoDB', 'TypeScript'],
-        image: '/syncboard.jpg',
+        title: 'Team Pulse Portal',
+        description: 'A premium-grade employee dashboard and HR intranet featuring real-time shift tracking, custom leave request workflows, an interactive directory with coworker coordinates, corporate announcement feeds with AI-generated summaries, and a context-aware HR AI Chat Assistant.',
+        technologies: ['React 19', 'TypeScript', 'Tailwind CSS v4', 'Recharts', 'Framer Motion', 'Sonner'],
+        image: '/emp-dashboard.jpg',
         span: 'md:col-span-1 md:row-span-1',
-        featured: true,
-        sourceUrl: 'https://github.com/mitmirani09/syncboard',
-        liveUrl: '#',
+        sourceUrl: 'https://github.com/mitmirani09/team-pulse-portal',
+        liveUrl: 'https://team-pulse-portal.vercel.app',
+    },
+    {
+        id: 4,
+        title: 'Weave Doc',
+        description: 'A local-first, real-time collaborative document editor featuring offline editing with IndexedDB persistence, deterministic conflict resolution via Yjs CRDTs, granular access sharing controls, version history snapshots, and AI-powered writing assistance.',
+        technologies: ['Next.js', 'Prisma', 'PostgreSQL', 'Yjs CRDTs', 'Tailwind CSS', 'TypeScript'],
+        image: '/weave-doc.jpg',
+        span: 'md:col-span-1 md:row-span-1',
+        sourceUrl: 'https://github.com/mitmirani09/weave-doc',
+        liveUrl: 'https://weave-doc.vercel.app',
     },
 ];
 
@@ -117,7 +126,7 @@ function ProjectCard({ project }: ProjectCardProps) {
                                 whileHover={{ scale: 1.05 }}
                                 className="flex items-center gap-2 text-sm font-medium text-white hover:text-purple-400 transition-colors cursor-pointer"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-github"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-github"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" /><path d="M9 18c-4.51 2-5-2-7-2" /></svg>
                                 <span>Source Code</span>
                             </motion.a>
                         )}
@@ -179,9 +188,9 @@ export function Projects() {
                     </motion.p>
                 </motion.div>
 
-                {/* The grid is set up for 3 items to fit perfectly */}
+                {/* The grid is set up for 4 items in a 2x2 layout */}
                 <motion.div
-                    className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[minmax(300px,_auto)]"
+                    className="grid grid-cols-1 md:grid-cols-2 gap-6 auto-rows-[minmax(300px,_auto)]"
                     variants={containerVariants}
                     initial="hidden"
                     whileInView="visible"
@@ -195,14 +204,14 @@ export function Projects() {
                 </motion.div>
 
                 {/* View More Projects Button */}
-                <motion.div 
+                <motion.div
                     className="mt-16 flex justify-center"
                     variants={itemVariants}
                     initial="hidden"
                     whileInView="visible"
                     viewport={{ once: true }}
                 >
-                    <motion.a 
+                    <motion.a
                         href="https://github.com/mitmirani09"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -211,7 +220,7 @@ export function Projects() {
                         className="group relative inline-flex items-center justify-center gap-3 rounded-full bg-slate-900 border border-slate-700 px-8 py-4 text-sm font-semibold text-white shadow-xl transition-all hover:bg-slate-800 hover:border-blue-500/50 hover:shadow-blue-500/20"
                     >
                         <span>View More Projects on GitHub</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-github transition-transform group-hover:scale-110"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-github transition-transform group-hover:scale-110"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" /><path d="M9 18c-4.51 2-5-2-7-2" /></svg>
                     </motion.a>
                 </motion.div>
             </div>
